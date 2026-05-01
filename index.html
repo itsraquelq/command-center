@@ -188,6 +188,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.6);cursor:p
   <div class="nav-group">
     <div class="nav-group-label">System</div>
     <div class="nav-item" data-page="links">Quick Links</div>
+    <div class="nav-item" data-page="history">📋 History</div>
   </div>
 </nav>
 
@@ -278,6 +279,11 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.6);cursor:p
         if(isNaN(v)){inp.style.borderColor='#e74c3c';setTimeout(function(){inp.style.borderColor='';},1000);return;}
         var cur=parseFloat(localStorage.getItem('rev2_'+k)||'0');
         localStorage.setItem('rev2_'+k,(cur+v).toString());
+        // Log to revenue history
+        var _entry={date:new Date().toISOString(),bucket:k,amount:v,total:cur+v};
+        var _hist=JSON.parse(localStorage.getItem('rev_history')||'[]');
+        _hist.unshift(_entry);
+        localStorage.setItem('rev_history',JSON.stringify(_hist));
         inp.value='';
         updateRevCard(k);
         if(window.updateOverallProgress)window.updateOverallProgress();
@@ -557,6 +563,38 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.6);cursor:p
         </a>
       </div>
     </div>
+  </section>
+
+  <!-- ========== HISTORY ========== -->
+  <section id="page-history" class="page">
+    <div class="page-header">
+      <h1>History</h1>
+      <p>Revenue log, quarterly snapshots &amp; completed goals</p>
+    </div>
+
+    <!-- A. Revenue Log -->
+    <div class="section-title">💰 Revenue Log</div>
+    <div class="card" style="padding:20px;margin-bottom:28px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <span style="font-size:12px;color:var(--muted);">All + Add transactions, newest first</span>
+        <button onclick="clearRevHistory()" style="background:none;border:1px solid #444;color:#888;border-radius:6px;padding:5px 14px;font-size:12px;cursor:pointer;font-family:Lato,sans-serif;transition:all .15s;" onmouseover="this.style.borderColor='#e74c3c';this.style.color='#e74c3c';" onmouseout="this.style.borderColor='#444';this.style.color='#888';">Clear Log</button>
+      </div>
+      <div id="rev-history-table"></div>
+    </div>
+
+    <!-- B. Quarterly Snapshots -->
+    <div class="section-title">📸 Quarterly Snapshots</div>
+    <div class="card" style="padding:20px;margin-bottom:28px;">
+      <div style="margin-bottom:16px;">
+        <button onclick="takeSnapshot()" style="background:var(--accent);border:none;border-radius:6px;color:#0f0f0f;font-family:Lato,sans-serif;font-size:13px;font-weight:700;padding:8px 20px;cursor:pointer;transition:opacity .15s;" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">📸 Take Snapshot</button>
+      </div>
+      <div id="snapshots-container"></div>
+    </div>
+
+    <!-- C. Completed Goals -->
+    <div class="section-title">✅ Completed Goals</div>
+    <div id="completed-goals-container"></div>
+
   </section>
 
 </main><!-- /main-content -->
@@ -941,9 +979,156 @@ window.showPage=function showPage(page){
   else if(page==='goals'){renderGoals();if(window.updateOverallProgress)window.updateOverallProgress();}
   else if(page==='action'){renderTasks();updateTaskStats();}
   else if(page==='ideas'){renderIdeas();}
+  else if(page==='history'){renderHistory();}
 };
 // alias for backwards compat
 var navigate=window.showPage;
+
+// ======================================================
+// HISTORY
+// ======================================================
+var BUCKET_LABELS={pb:'Play Bigger',trg:'TRG',ac:'Access Collective'};
+var BUCKET_COLORS={pb:'#c8f04e',trg:'#4a90d9',ac:'#9b59b6'};
+
+function fmtDate(iso){
+  if(!iso)return'';
+  var d=new Date(iso);
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+}
+
+function fmtMoney(n){return '$'+Math.round(n).toLocaleString('en-US');}
+
+window.clearRevHistory=function(){
+  if(!confirm('Clear all revenue history? This cannot be undone.'))return;
+  localStorage.removeItem('rev_history');
+  renderHistory();
+};
+
+window.takeSnapshot=function(){
+  var label=prompt('Label for this snapshot (e.g. "Q2 Midpoint — May 1, 2026"):', 'Snapshot — '+new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}));
+  if(label===null)return;
+  var snap={
+    id:Date.now()+'',
+    date:new Date().toISOString(),
+    label:label||'Snapshot',
+    revenue:{
+      pb:parseFloat(localStorage.getItem('rev2_pb')||'0'),
+      trg:parseFloat(localStorage.getItem('rev2_trg')||'0'),
+      ac:parseFloat(localStorage.getItem('rev2_ac')||'0')
+    },
+    domains:{}
+  };
+  DOMAINS.forEach(function(d){snap.domains[d.key]=getDomainPct(d.key);});
+  var snaps=JSON.parse(localStorage.getItem('quarterly_snapshots')||'[]');
+  snaps.unshift(snap);
+  localStorage.setItem('quarterly_snapshots',JSON.stringify(snaps));
+  renderHistory();
+};
+
+window.deleteSnapshot=function(id){
+  if(!confirm('Delete this snapshot?'))return;
+  var snaps=JSON.parse(localStorage.getItem('quarterly_snapshots')||'[]');
+  localStorage.setItem('quarterly_snapshots',JSON.stringify(snaps.filter(function(s){return s.id!==id;})));
+  renderHistory();
+};
+
+function renderHistory(){
+  // A. Revenue Log
+  var tbl=document.getElementById('rev-history-table');
+  if(tbl){
+    var hist=JSON.parse(localStorage.getItem('rev_history')||'[]');
+    if(!hist.length){
+      tbl.innerHTML='<div class="empty-state">No transactions yet. Use + Add on the Dashboard to log revenue.</div>';
+    } else {
+      tbl.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:13px;">'+
+        '<thead><tr style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">'+
+        '<th style="padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);">Date &amp; Time</th>'+
+        '<th style="padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);">Bucket</th>'+
+        '<th style="padding:6px 10px;text-align:right;border-bottom:1px solid var(--border);">Amount Added</th>'+
+        '<th style="padding:6px 10px;text-align:right;border-bottom:1px solid var(--border);">Running Total</th>'+
+        '</tr></thead><tbody>'+
+        hist.map(function(e){
+          var c=BUCKET_COLORS[e.bucket]||'#888';
+          var bl=BUCKET_LABELS[e.bucket]||e.bucket;
+          return '<tr style="border-bottom:1px solid var(--border)22;">'+
+            '<td style="padding:8px 10px;color:var(--muted);white-space:nowrap;">'+fmtDate(e.date)+'</td>'+
+            '<td style="padding:8px 10px;"><span style="background:'+c+'22;color:'+c+';border:1px solid '+c+'44;border-radius:12px;padding:2px 10px;font-size:11px;font-weight:700;">'+escH(bl)+'</span></td>'+
+            '<td style="padding:8px 10px;text-align:right;color:#27ae60;font-weight:700;">+'+fmtMoney(e.amount)+'</td>'+
+            '<td style="padding:8px 10px;text-align:right;color:'+c+';font-family:\'Bebas Neue\',cursive;font-size:16px;">'+fmtMoney(e.total)+'</td>'+
+            '</tr>';
+        }).join('')+
+        '</tbody></table>';
+    }
+  }
+
+  // B. Quarterly Snapshots
+  var sc=document.getElementById('snapshots-container');
+  if(sc){
+    var snaps=JSON.parse(localStorage.getItem('quarterly_snapshots')||'[]');
+    if(!snaps.length){
+      sc.innerHTML='<div class="empty-state">No snapshots yet. Click "Take Snapshot" to freeze the current state.</div>';
+    } else {
+      sc.innerHTML=snaps.map(function(s){
+        var domHTML=DOMAINS.map(function(d){
+          var p=s.domains[d.key]||0;
+          return '<span style="background:'+d.color+'22;color:'+d.color+';border:1px solid '+d.color+'44;border-radius:12px;padding:2px 8px;font-size:11px;font-weight:700;margin:2px;">'+d.label+': '+p+'%</span>';
+        }).join('');
+        return '<div class="card" style="padding:18px;margin-bottom:12px;border-left:3px solid var(--accent);">'+
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">'+
+          '<div>'+
+          '<div style="font-family:\'Bebas Neue\',cursive;font-size:18px;letter-spacing:1px;">'+escH(s.label)+'</div>'+
+          '<div style="font-size:11px;color:var(--muted);margin-top:2px;">'+fmtDate(s.date)+'</div>'+
+          '</div>'+
+          '<button onclick="deleteSnapshot(\''+s.id+'\')" style="background:none;border:1px solid #444;color:#888;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;font-family:Lato,sans-serif;" onmouseover="this.style.borderColor=\'#e74c3c\';this.style.color=\'#e74c3c\';" onmouseout="this.style.borderColor=\'#444\';this.style.color=\'#888\';">Delete</button>'+
+          '</div>'+
+          '<div style="display:flex;gap:16px;margin-bottom:12px;flex-wrap:wrap;">'+
+          '<span style="font-size:13px;"><span style="color:#c8f04e;font-weight:700;">PB</span> '+fmtMoney(s.revenue.pb||0)+'</span>'+
+          '<span style="font-size:13px;"><span style="color:#4a90d9;font-weight:700;">TRG</span> '+fmtMoney(s.revenue.trg||0)+'</span>'+
+          '<span style="font-size:13px;"><span style="color:#9b59b6;font-weight:700;">AC</span> '+fmtMoney(s.revenue.ac||0)+'</span>'+
+          '</div>'+
+          '<div style="display:flex;flex-wrap:wrap;gap:4px;">'+domHTML+'</div>'+
+          '</div>';
+      }).join('');
+    }
+  }
+
+  // C. Completed Goals
+  var cgc=document.getElementById('completed-goals-container');
+  if(cgc){
+    var data=getGoalsData();
+    var anyDone=false;
+    var html='';
+    DOMAINS.forEach(function(d){
+      var cards=data[d.key]||[];
+      var domHTML='';
+      cards.forEach(function(card){
+        var doneItems=(card.items||[]).filter(function(i){return i.done;});
+        if(!doneItems.length)return;
+        anyDone=true;
+        domHTML+='<div style="margin-bottom:8px;">'+
+          '<div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">'+escH(card.title)+'</div>'+
+          doneItems.map(function(item){
+            return '<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--border)22;">'+
+              '<span style="color:'+d.color+';font-size:14px;">✓</span>'+
+              '<span style="font-size:12px;text-decoration:line-through;color:var(--muted);">'+escH(item.text)+'</span>'+
+              '</div>';
+          }).join('')+
+          '</div>';
+      });
+      if(!domHTML)return;
+      html+='<div class="card" style="padding:16px;margin-bottom:14px;border-top:3px solid '+d.color+';">'+
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">'+
+        '<div style="width:10px;height:10px;border-radius:50%;background:'+d.color+';flex-shrink:0;"></div>'+
+        '<div style="font-family:\'Bebas Neue\',cursive;font-size:16px;letter-spacing:1.5px;color:'+d.color+';">'+escH(d.label)+'</div>'+
+        '</div>'+domHTML+'</div>';
+    });
+    if(!anyDone){
+      cgc.innerHTML='<div class="empty-state">No completed items yet. Check off goal items in the Goals page.</div>';
+    } else {
+      cgc.innerHTML=html;
+    }
+  }
+}
 
 // ======================================================
 // LIVE CLOCK
