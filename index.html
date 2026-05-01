@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raquel Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lato:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#0f0f0f;--sb:#161616;--card:#1e1e1e;--border:#2a2a2a;--text:#f5f2ed;--muted:#888;--accent:#c8f04e;--sw:210px;--nh:52px;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'Lato',sans-serif;font-size:14px;line-height:1.5;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#2e2e2e;border-radius:4px;}
+::-webkit-scrollbar-thumb:hover{background:#444;}
+
+/* SIDEBAR */
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sw);background:var(--sb);border-right:1px solid var(--border);z-index:200;display:flex;flex-direction:column;overflow-y:auto;transition:transform .25s;}
+.sb-logo{padding:18px 16px 14px;font-family:'Bebas Neue',cursive;font-size:20px;letter-spacing:3px;color:var(--accent);border-bottom:1px solid var(--border);flex-shrink:0;}
+.nav-group{margin-top:6px;}
+.nav-group-label{font-size:9.5px;font-weight:700;letter-spacing:1.8px;color:var(--muted);padding:10px 16px 4px;text-transform:uppercase;}
+.nav-item{display:flex;align-items:center;padding:8px 16px;color:#999;cursor:pointer;font-size:13px;transition:all .15s;border-left:2px solid transparent;user-select:none;}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,.04);}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(200,240,78,.06);font-weight:700;}
+
+/* TOP NAV */
+#topnav{position:fixed;left:var(--sw);top:0;right:0;height:var(--nh);background:var(--sb);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:150;}
+.nav-left{display:flex;align-items:center;gap:12px;}
+.nav-right{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:13px;}
+.hamburger-btn{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 6px;border-radius:4px;transition:color .15s;line-height:1;}
+.hamburger-btn:hover{color:var(--text);}
+.avatar-circle{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#0f0f0f;font-family:'Bebas Neue',cursive;font-size:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nav-title{font-family:'Bebas Neue',cursive;font-size:18px;letter-spacing:1.5px;}
+#live-clock{font-size:13px;color:var(--muted);min-width:70px;text-align:right;font-variant-numeric:tabular-nums;}
+
+/* MAIN */
+#main-content{margin-left:var(--sw);margin-top:var(--nh);height:calc(100vh - var(--nh));overflow-y:auto;padding:28px 28px 48px;}
+.page{display:none;}
+.page.active{display:block;}
+.page-header{margin-bottom:24px;}
+.page-header h1{font-family:'Bebas Neue',cursive;font-size:34px;letter-spacing:2px;line-height:1;}
+.page-header p{color:var(--muted);font-size:13px;margin-top:3px;}
+.section-title{font-family:'Bebas Neue',cursive;font-size:17px;letter-spacing:2px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;}
+
+/* REVENUE */
+#revenue-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;}
+.rev-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;border-top:3px solid transparent;}
+.rev-domain-label{font-size:10.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.rev-amount{font-family:'Bebas Neue',cursive;font-size:42px;letter-spacing:1px;line-height:1;margin-bottom:6px;}
+.rev-sub{font-size:12px;color:var(--muted);margin-bottom:12px;}
+.rev-bar-track{height:4px;background:var(--border);border-radius:2px;margin-bottom:14px;overflow:hidden;}
+.rev-bar{height:100%;border-radius:2px;width:0%;transition:width .5s ease;}
+.rev-input-row{display:flex;gap:8px;}
+.rev-input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:7px 10px;font-family:'Lato',sans-serif;font-size:13px;outline:none;transition:border-color .15s;}
+.rev-input:focus{border-color:#555;}
+.rev-input::placeholder{color:#555;}
+.rev-btn{padding:7px 14px;border:none;border-radius:6px;font-family:'Lato',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:#0f0f0f;white-space:nowrap;transition:opacity .15s;}
+.rev-btn:hover{opacity:.85;}
+
+/* OVERALL PROGRESS */
+.progress-section{margin-bottom:28px;}
+#progress-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+.pct-badge{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.5px;}
+.domain-bar-row{display:flex;align-items:center;gap:12px;margin-bottom:9px;}
+.domain-bar-label{font-size:12px;color:var(--muted);width:130px;flex-shrink:0;}
+.domain-bar-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.domain-bar-fill{height:100%;border-radius:3px;width:0%;transition:width .5s ease;}
+.domain-bar-pct{font-size:12px;color:var(--muted);width:38px;text-align:right;flex-shrink:0;}
+.progress-bottom{display:flex;align-items:center;gap:20px;margin-top:16px;}
+.circle-dial{position:relative;width:90px;height:90px;flex-shrink:0;}
+.circle-dial svg{transform:rotate(-90deg);}
+#circle-pct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Bebas Neue',cursive;font-size:20px;color:var(--accent);}
+
+/* GOALS */
+.domain-section{margin-bottom:32px;}
+.domain-label-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.domain-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.domain-name{font-family:'Bebas Neue',cursive;font-size:16px;letter-spacing:1.5px;}
+.goal-cards-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.goal-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;border-top:3px solid var(--dc,#555);}
+.goal-card-title{font-weight:700;font-size:13px;margin-bottom:6px;outline:none;border-bottom:1px solid transparent;transition:border-color .15s;min-height:20px;word-break:break-word;}
+.goal-card-title:focus{border-bottom-color:var(--border);}
+.goal-card-title:empty::before{content:attr(data-ph);color:#555;pointer-events:none;}
+.goal-card-desc{font-size:12px;color:var(--muted);margin-bottom:10px;outline:none;border-bottom:1px solid transparent;transition:border-color .15s;min-height:16px;word-break:break-word;}
+.goal-card-desc:focus{border-bottom-color:var(--border);}
+.goal-card-desc:empty::before{content:attr(data-ph);color:#444;pointer-events:none;font-style:italic;}
+.goal-date-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:5px;color:var(--muted);padding:5px 8px;font-family:'Lato',sans-serif;font-size:11px;margin-bottom:12px;outline:none;}
+.goal-date-input:focus{border-color:#555;}
+.goal-item{display:flex;align-items:flex-start;gap:8px;padding:4px 0;}
+.goal-item input[type="checkbox"]{width:14px;height:14px;flex-shrink:0;cursor:pointer;accent-color:var(--dc,var(--accent));margin-top:2px;}
+.item-text{flex:1;font-size:12px;outline:none;min-height:16px;word-break:break-word;line-height:1.5;}
+.item-text.done{text-decoration:line-through;color:var(--muted);}
+.item-delete{opacity:0;background:none;border:none;color:#666;cursor:pointer;font-size:15px;padding:0 2px;line-height:1;transition:all .15s;flex-shrink:0;}
+.item-delete:hover{color:#e74c3c;}
+.goal-item:hover .item-delete{opacity:1;}
+.add-item-btn{background:none;border:none;color:#666;cursor:pointer;font-size:11px;padding:6px 0 4px;display:flex;align-items:center;gap:4px;transition:color .15s;font-family:'Lato',sans-serif;width:100%;}
+.add-item-btn:hover{color:var(--muted);}
+.goal-progress-row{margin-top:10px;border-top:1px solid var(--border);padding-top:10px;}
+.goal-progress-bar-track{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:4px;}
+.goal-progress-fill{height:100%;border-radius:2px;background:var(--dc,var(--accent));width:0%;transition:width .3s;}
+.goal-progress-pct{font-size:11px;color:var(--muted);text-align:right;}
+
+/* ACTION */
+.stat-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;text-align:center;}
+.stat-num{font-family:'Bebas Neue',cursive;font-size:44px;line-height:1;color:var(--accent);}
+.stat-label{font-size:10.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+.task-add-row{display:flex;gap:10px;margin-bottom:20px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 16px;flex-wrap:wrap;}
+.task-text-input{flex:1;min-width:200px;background:transparent;border:none;color:var(--text);font-family:'Lato',sans-serif;font-size:14px;outline:none;}
+.task-text-input::placeholder{color:#555;}
+.task-select,.task-date-pick{background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Lato',sans-serif;font-size:12px;padding:7px 10px;outline:none;cursor:pointer;}
+.add-task-btn{background:var(--accent);border:none;border-radius:6px;color:#0f0f0f;font-family:'Lato',sans-serif;font-size:13px;font-weight:700;padding:7px 18px;cursor:pointer;white-space:nowrap;transition:opacity .15s;}
+.add-task-btn:hover{opacity:.85;}
+.task-list{display:flex;flex-direction:column;gap:8px;}
+.task-item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:11px 16px;transition:background .15s;}
+.task-item:hover{background:#222;}
+.task-item.done-task{opacity:.5;}
+.task-item input[type="checkbox"]{width:16px;height:16px;cursor:pointer;accent-color:var(--accent);flex-shrink:0;}
+.task-item-text{flex:1;font-size:13px;}
+.task-item-text.strikethrough{text-decoration:line-through;color:var(--muted);}
+.assignee-badge{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;flex-shrink:0;color:#fff;}
+.task-date-inline{background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--muted);font-family:'Lato',sans-serif;font-size:12px;padding:2px 4px;outline:none;width:110px;}
+.task-del-btn{background:none;border:none;color:#555;cursor:pointer;font-size:16px;padding:0;transition:color .15s;flex-shrink:0;line-height:1;}
+.task-del-btn:hover{color:#e74c3c;}
+
+/* IDEAS */
+.ideas-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+.ideas-tab{padding:6px 14px;border-radius:20px;background:var(--card);border:1px solid var(--border);color:var(--muted);cursor:pointer;font-size:12px;font-weight:700;transition:all .15s;font-family:'Lato',sans-serif;}
+.ideas-tab.active{background:var(--accent);color:#0f0f0f;border-color:var(--accent);}
+.ideas-tab:hover:not(.active){color:var(--text);}
+.ideas-input-area{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;}
+.ideas-textarea{background:transparent;border:none;color:var(--text);font-family:'Lato',sans-serif;font-size:14px;resize:none;outline:none;min-height:60px;}
+.ideas-textarea::placeholder{color:#555;}
+.ideas-input-row{display:flex;gap:10px;align-items:center;}
+.ideas-cat-select{background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Lato',sans-serif;font-size:13px;padding:7px 10px;outline:none;cursor:pointer;}
+.ideas-save-btn{background:var(--accent);border:none;border-radius:6px;color:#0f0f0f;font-family:'Lato',sans-serif;font-size:13px;font-weight:700;padding:7px 20px;cursor:pointer;transition:opacity .15s;}
+.ideas-save-btn:hover{opacity:.85;}
+.ideas-search{width:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Lato',sans-serif;font-size:13px;padding:10px 14px;outline:none;margin-bottom:16px;transition:border-color .15s;}
+.ideas-search:focus{border-color:#555;}
+.ideas-search::placeholder{color:#555;}
+.ideas-list{display:flex;flex-direction:column;gap:8px;}
+.idea-item{display:flex;align-items:flex-start;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 14px;transition:background .15s;}
+.idea-item:hover{background:#222;}
+.idea-badge{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;flex-shrink:0;color:#fff;margin-top:2px;}
+.idea-text{flex:1;font-size:13px;line-height:1.5;}
+.idea-date{font-size:11px;color:#555;white-space:nowrap;margin-top:2px;flex-shrink:0;}
+.idea-del{background:none;border:none;color:#555;cursor:pointer;font-size:16px;transition:color .15s;flex-shrink:0;line-height:1;margin-top:1px;}
+.idea-del:hover{color:#e74c3c;}
+
+/* QUICK LINKS */
+.ql-section{margin-bottom:28px;}
+.ql-row-label{font-size:10.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.ql-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.ql-card{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px 14px;cursor:pointer;text-decoration:none;color:var(--text);transition:all .15s;border-top:3px solid;gap:8px;text-align:center;}
+.ql-card:hover{background:#222;transform:translateY(-1px);}
+.ql-icon{font-size:24px;line-height:1;}
+.ql-name{font-size:13px;font-weight:700;}
+.ql-url{font-size:11px;color:var(--muted);}
+
+/* UTILITY */
+.hidden{display:none!important;}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.6);cursor:pointer;}
+.empty-state{color:var(--muted);font-size:13px;padding:20px 0;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sb-logo">R Q</div>
+  <div class="nav-group">
+    <div class="nav-group-label">Overview</div>
+    <div class="nav-item active" data-page="dashboard">Dashboard</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Strategy</div>
+    <div class="nav-item" data-page="goals">Goals</div>
+    <div class="nav-item" data-page="action">Action</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Content</div>
+    <div class="nav-item" data-page="ideas">Ideas Vault</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">System</div>
+    <div class="nav-item" data-page="links">Quick Links</div>
+  </div>
+</nav>
+
+<!-- TOP NAV -->
+<header id="topnav">
+  <div class="nav-left">
+    <button class="hamburger-btn" id="hamburger">&#9776;</button>
+    <div class="avatar-circle">R</div>
+    <span class="nav-title">Raquel Command Center</span>
+  </div>
+  <div class="nav-right">
+    <span>Q2 2026 &middot; May&ndash;Jun</span>
+    <span id="live-clock">--:--:--</span>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main id="main-content">
+
+  <!-- ========== DASHBOARD ========== -->
+  <section id="page-dashboard" class="page active">
+    <div class="page-header">
+      <h1>Dashboard</h1>
+      <p>Q2 2026 &middot; Your command center overview</p>
+    </div>
+
+    <div class="section-title">Revenue Pulse</div>
+    <div id="revenue-grid">
+
+      <!-- Play Bigger -->
+      <div class="rev-card" style="border-top-color:#c8f04e;">
+        <div class="rev-domain-label">Play Bigger Coaching</div>
+        <div class="rev-amount" id="ramt-pb" style="color:#c8f04e;">$0</div>
+        <div class="rev-sub" id="ramt-pb-sub">$0 of $75,000 &middot; 0% <button onclick="editGoal('pb')" style="background:none;border:1px solid #444;color:#888;border-radius:4px;padding:1px 8px;font-size:11px;cursor:pointer;margin-left:6px;">Goal</button></div>
+        <div class="rev-bar-track"><div class="rev-bar" id="rbar-pb" style="background:#c8f04e;"></div></div>
+        <div class="rev-input-row">
+          <input type="number" class="rev-input" id="rinput-pb" placeholder="Amount">
+          <button class="rev-btn" style="background:#c8f04e;" onclick="doAdd('pb')">+ Add</button>
+        </div>
+      </div>
+
+      <!-- TRG -->
+      <div class="rev-card" style="border-top-color:#4a90d9;">
+        <div class="rev-domain-label">TRG Real Estate</div>
+        <div class="rev-amount" id="ramt-trg" style="color:#4a90d9;">$0</div>
+        <div class="rev-sub" id="ramt-trg-sub">$0 of $50,000 &middot; 0% <button onclick="editGoal('trg')" style="background:none;border:1px solid #444;color:#888;border-radius:4px;padding:1px 8px;font-size:11px;cursor:pointer;margin-left:6px;">Goal</button></div>
+        <div class="rev-bar-track"><div class="rev-bar" id="rbar-trg" style="background:#4a90d9;"></div></div>
+        <div class="rev-input-row">
+          <input type="number" class="rev-input" id="rinput-trg" placeholder="Amount">
+          <button class="rev-btn" style="background:#4a90d9;" onclick="doAdd('trg')">+ Add</button>
+        </div>
+      </div>
+
+      <!-- Access Collective -->
+      <div class="rev-card" style="border-top-color:#9b59b6;">
+        <div class="rev-domain-label">Access Collective</div>
+        <div class="rev-amount" id="ramt-ac" style="color:#9b59b6;">$0</div>
+        <div class="rev-sub" id="ramt-ac-sub">$0 of $25,000 &middot; 0% <button onclick="editGoal('ac')" style="background:none;border:1px solid #444;color:#888;border-radius:4px;padding:1px 8px;font-size:11px;cursor:pointer;margin-left:6px;">Goal</button></div>
+        <div class="rev-bar-track"><div class="rev-bar" id="rbar-ac" style="background:#9b59b6;"></div></div>
+        <div class="rev-input-row">
+          <input type="number" class="rev-input" id="rinput-ac" placeholder="Amount">
+          <button class="rev-btn" style="background:#9b59b6;" onclick="doAdd('ac')">+ Add</button>
+        </div>
+      </div>
+
+    </div><!-- /revenue-grid -->
+
+    <script>
+    (function(){
+      var DEFAULT_GOALS={pb:75000,trg:50000,ac:25000};
+      function getGoal(k){return parseFloat(localStorage.getItem('rev2_goal_'+k)||DEFAULT_GOALS[k]);}
+      function fmt(n){return '$'+Math.round(n).toLocaleString('en-US');}
+      function updateRevCard(k){
+        var val=parseFloat(localStorage.getItem('rev2_'+k)||'0');
+        var goal=getGoal(k);
+        var pct=Math.min(100,Math.round(val/goal*100));
+        var a=document.getElementById('ramt-'+k);
+        var s=document.getElementById('ramt-'+k+'-sub');
+        var b=document.getElementById('rbar-'+k);
+        if(a)a.textContent=fmt(val);
+        if(s)s.innerHTML=fmt(val)+' of '+fmt(goal)+' \u00b7 '+pct+'% <button onclick="editGoal(\''+k+'\');" style="background:none;border:1px solid #444;color:#888;border-radius:4px;padding:1px 8px;font-size:11px;cursor:pointer;margin-left:6px;">Goal</button>';
+        if(b)b.style.width=pct+'%';
+      }
+      window.doAdd=function(k){
+        var inp=document.getElementById('rinput-'+k);
+        if(!inp)return;
+        var v=parseFloat(inp.value);
+        if(isNaN(v)){inp.style.borderColor='#e74c3c';setTimeout(function(){inp.style.borderColor='';},1000);return;}
+        var cur=parseFloat(localStorage.getItem('rev2_'+k)||'0');
+        localStorage.setItem('rev2_'+k,(cur+v).toString());
+        inp.value='';
+        updateRevCard(k);
+        if(window.updateOverallProgress)window.updateOverallProgress();
+      };
+      window.editGoal=function(k){
+        var cur=getGoal(k);
+        var val=prompt('Set new revenue goal for '+k.toUpperCase()+' (current: '+fmt(cur)+')', cur);
+        if(val===null)return;
+        var n=parseFloat(val.replace(/[^0-9.]/g,''));
+        if(isNaN(n)||n<=0)return;
+        localStorage.setItem('rev2_goal_'+k,n.toString());
+        updateRevCard(k);
+      };
+      window.setTotal=function(k){
+        var cur=parseFloat(localStorage.getItem('rev2_'+k)||'0');
+        var val=prompt('Replace total for '+k.toUpperCase()+'\nCurrent: '+fmt(cur)+'\n\nType the correct total (or 0 to reset):', '');
+        if(val===null)return;
+        var n=parseFloat(val.replace(/[^0-9.]/g,''));
+        if(isNaN(n)||n<0)return;
+        localStorage.setItem('rev2_'+k,n.toString());
+        updateRevCard(k);
+        if(window.updateOverallProgress)window.updateOverallProgress();
+      };
+      window._updateAllRevCards=function(){['pb','trg','ac'].forEach(updateRevCard);};
+      document.addEventListener('DOMContentLoaded',function(){window._updateAllRevCards();});
+    })();
+    </script>
+
+    <!-- Overall Progress -->
+    <div class="section-title" style="margin-top:4px;">Overall Progress</div>
+    <div class="card progress-section" style="padding:20px;">
+      <div id="progress-badges"></div>
+      <div id="domain-bars"></div>
+      <div class="progress-bottom">
+        <div class="circle-dial">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <circle cx="45" cy="45" r="38" fill="none" stroke="#2a2a2a" stroke-width="8"/>
+            <circle cx="45" cy="45" r="38" fill="none" stroke="#c8f04e" stroke-width="8"
+              stroke-dasharray="238.76" stroke-dashoffset="238.76"
+              id="circle-fill" stroke-linecap="round"/>
+          </svg>
+          <span id="circle-pct">0%</span>
+        </div>
+        <div style="flex:1;color:var(--muted);font-size:12px;line-height:1.7;">
+          Overall completion across all 8 goal domains.<br>
+          Check off items in the Goals page to update this.
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden MITs compatibility elements -->
+    <div id="mits-card" style="display:none;">
+      <span id="mits-date-display"></span>
+      <span id="streak-num">0</span>
+      <div id="mits-list"></div>
+    </div>
+
+    <!-- Tasks Preview -->
+    <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+      <span>Tasks</span>
+      <span data-goto="action" style="font-size:12px;color:var(--accent);cursor:pointer;font-family:Lato,sans-serif;font-weight:700;">View All →</span>
+    </div>
+    <div class="card" style="padding:16px;" id="dash-task-preview">
+      <div style="color:var(--muted);font-size:13px;">No tasks yet — <span data-goto="action" style="cursor:pointer;" style="color:var(--accent);cursor:pointer;">add some →</span></div>
+    </div>
+
+    <script>
+    (function(){
+      function renderDashTasks(){
+        var tasks=JSON.parse(localStorage.getItem('action_tasks')||'[]');
+        var el=document.getElementById('dash-task-preview');
+        if(!el)return;
+        var now=new Date(),todayStr=now.toISOString().slice(0,10);
+        var open=tasks.filter(function(t){return !t.done;}).slice(0,5);
+        if(!open.length){el.innerHTML='<div style="color:var(--muted);font-size:13px;">No open tasks — <span data-goto="action"" style="color:var(--accent);cursor:pointer;">add some →</span></div>';return;}
+        var ac={Me:'#27ae60',Rebecca:'#4a90d9',Ronna:'#9b59b6',Team:'#f39c12',Maria:'#e06c00',Other:'#555'};
+        el.innerHTML=open.map(function(t){
+          var od=!t.done&&t.due&&t.due<todayStr;
+          var c=ac[t.assignee||'Me']||'#888';
+          return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">'
+            +'<div style="width:10px;height:10px;border-radius:50%;background:'+c+';flex-shrink:0;"></div>'
+            +'<span style="flex:1;font-size:13px;color:'+(od?'#e74c3c':'var(--text)')+';">'+(t.text||'')+'</span>'
+            +(t.assignee?'<span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;background:'+c+'22;color:'+c+';border:1px solid '+c+'33;">'+t.assignee+'</span>':'')
+            +(t.due?'<span style="font-size:11px;color:'+(od?'#e74c3c':'var(--muted)')+'">'+t.due+'</span>':'')
+            +'</div>';
+        }).join('')+'<div style="text-align:right;margin-top:8px;"><span data-goto="action" style="font-size:12px;color:var(--accent);cursor:pointer;font-weight:700;">View All Tasks →</span></div>';
+      }
+      document.addEventListener('DOMContentLoaded',function(){renderDashTasks();});
+      window.refreshDashTasks=renderDashTasks;
+    })();
+    </script>
+  </section>
+
+  <!-- ========== GOALS ========== -->
+  <section id="page-goals" class="page">
+    <div class="page-header">
+      <h1>Goals</h1>
+      <p>Q2 2026 &middot; 8 domains &middot; 32 goals</p>
+    </div>
+    <!-- Progress widget at top of Goals -->
+    <div class="card progress-section" style="padding:20px;margin-bottom:28px;">
+      <div id="goals-progress-badges" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;"></div>
+      <div id="goals-domain-bars"></div>
+      <div class="progress-bottom">
+        <div class="circle-dial">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <circle cx="45" cy="45" r="38" fill="none" stroke="#2a2a2a" stroke-width="8"/>
+            <circle cx="45" cy="45" r="38" fill="none" stroke="#c8f04e" stroke-width="8"
+              stroke-dasharray="238.76" stroke-dashoffset="238.76"
+              id="goals-circle-fill" stroke-linecap="round"/>
+          </svg>
+          <span id="goals-circle-pct" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Bebas Neue',cursive;font-size:20px;color:var(--accent);">0%</span>
+        </div>
+        <div style="flex:1;color:var(--muted);font-size:12px;line-height:1.7;">
+          Overall completion across all 8 goal domains.<br>
+          Check items below to update progress.
+        </div>
+      </div>
+    </div>
+    <div id="goals-container"></div>
+  </section>
+
+  <!-- ========== ACTION ========== -->
+  <section id="page-action" class="page">
+    <div class="page-header">
+      <h1>Action</h1>
+      <p>Tasks &amp; Quarterly Priorities</p>
+    </div>
+    <div class="stat-cards">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-assigned">0</div>
+        <div class="stat-label">Assigned Tasks</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-overdue" style="color:#e74c3c;">0</div>
+        <div class="stat-label">Overdue</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-today" style="color:#f39c12;">0</div>
+        <div class="stat-label">Today</div>
+      </div>
+    </div>
+    <div class="task-add-row">
+      <input type="text" class="task-text-input" id="new-task-text" placeholder="Add a task...">
+      <select class="task-select" id="new-task-assignee">
+        <option value="Me">Me</option>
+        <option value="Rebecca">Rebecca</option>
+        <option value="Ronna">Ronna</option>
+        <option value="Team">Team</option>
+        <option value="Maria">Maria</option>
+        <option value="Other">Other</option>
+      </select>
+      <input type="date" class="task-date-pick" id="new-task-date">
+      <button class="add-task-btn" onclick="addTask()">+ Add</button>
+    </div>
+    <div class="task-list" id="task-list"></div>
+  </section>
+
+  <!-- ========== IDEAS VAULT ========== -->
+  <section id="page-ideas" class="page">
+    <div class="page-header">
+      <h1>Ideas Vault</h1>
+      <p>Capture, categorize, and search your ideas</p>
+    </div>
+    <div class="ideas-tabs" id="ideas-tabs">
+      <div class="ideas-tab active" data-cat="All">All</div>
+      <div class="ideas-tab" data-cat="Content">Content</div>
+      <div class="ideas-tab" data-cat="Podcast">Podcast</div>
+      <div class="ideas-tab" data-cat="Business">Business</div>
+      <div class="ideas-tab" data-cat="Coaching">Coaching</div>
+      <div class="ideas-tab" data-cat="Real Estate">Real Estate</div>
+      <div class="ideas-tab" data-cat="Team">Team</div>
+      <div class="ideas-tab" data-cat="Network">Network</div>
+      <div class="ideas-tab" data-cat="General">General</div>
+    </div>
+    <div class="ideas-input-area">
+      <textarea class="ideas-textarea" id="idea-text" placeholder="Type your idea here... (Ctrl+Enter or click Save)"></textarea>
+      <div class="ideas-input-row">
+        <select class="ideas-cat-select" id="idea-cat">
+          <option value="Content">Content</option>
+          <option value="Podcast">Podcast</option>
+          <option value="Business">Business</option>
+          <option value="Coaching">Coaching</option>
+          <option value="Real Estate">Real Estate</option>
+          <option value="Team">Team</option>
+          <option value="Network">Network</option>
+          <option value="General">General</option>
+        </select>
+        <button class="ideas-save-btn" onclick="saveIdea()">Save Idea</button>
+      </div>
+    </div>
+    <input type="text" class="ideas-search" id="ideas-search" placeholder="Search ideas...">
+    <div class="ideas-list" id="ideas-list"></div>
+  </section>
+
+  <!-- ========== QUICK LINKS ========== -->
+  <section id="page-links" class="page">
+    <div class="page-header">
+      <h1>Quick Links</h1>
+      <p>Your most-used tools and accounts</p>
+    </div>
+
+    <div class="ql-section">
+      <div class="ql-row-label">Email &amp; Calendar</div>
+      <div class="ql-grid">
+        <a href="https://calendar.google.com" target="_blank" class="ql-card" style="border-top-color:#4a90d9;">
+          <div class="ql-icon">&#128197;</div>
+          <div class="ql-name">Google Calendar</div>
+          <div class="ql-url">calendar.google.com</div>
+        </a>
+        <a href="https://mail.google.com/mail/u/0/#inbox" target="_blank" class="ql-card" style="border-top-color:#c8f04e;">
+          <div class="ql-icon">&#128231;</div>
+          <div class="ql-name">Info</div>
+          <div class="ql-url">Gmail</div>
+        </a>
+        <a href="https://mail.google.com/mail/u/1/#inbox" target="_blank" class="ql-card" style="border-top-color:#27ae60;">
+          <div class="ql-icon">&#128231;</div>
+          <div class="ql-name">AZResults</div>
+          <div class="ql-url">Gmail</div>
+        </a>
+        <a href="https://mail.google.com/mail/u/2/#inbox" target="_blank" class="ql-card" style="border-top-color:#e06c00;">
+          <div class="ql-icon">&#128231;</div>
+          <div class="ql-name">Family</div>
+          <div class="ql-url">Gmail</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="ql-section">
+      <div class="ql-row-label">Work Tools</div>
+      <div class="ql-grid">
+        <a href="https://drive.google.com" target="_blank" class="ql-card" style="border-top-color:#4a90d9;">
+          <div class="ql-icon">&#128193;</div>
+          <div class="ql-name">Google Drive</div>
+          <div class="ql-url">drive.google.com</div>
+        </a>
+        <a href="https://app.clickup.com" target="_blank" class="ql-card" style="border-top-color:#9b59b6;">
+          <div class="ql-icon">&#9989;</div>
+          <div class="ql-name">ClickUp</div>
+          <div class="ql-url">app.clickup.com</div>
+        </a>
+        <a href="https://app.gohighlevel.com" target="_blank" class="ql-card" style="border-top-color:#c8f04e;">
+          <div class="ql-icon">&#127962;</div>
+          <div class="ql-name">GHL Play Bigger</div>
+          <div class="ql-url">app.gohighlevel.com</div>
+        </a>
+        <a href="https://app.lofty.com" target="_blank" class="ql-card" style="border-top-color:#27ae60;">
+          <div class="ql-icon">&#127968;</div>
+          <div class="ql-name">Lofty</div>
+          <div class="ql-url">app.lofty.com</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="ql-section">
+      <div class="ql-row-label">Social Accounts</div>
+      <div class="ql-grid">
+        <a href="https://instagram.com/itsraquelq" target="_blank" class="ql-card" style="border-top-color:#e1306c;">
+          <div class="ql-icon">&#128247;</div>
+          <div class="ql-name">@itsraquelq</div>
+          <div class="ql-url">Instagram</div>
+        </a>
+        <a href="https://youtube.com/@itsRaquelQ" target="_blank" class="ql-card" style="border-top-color:#ff0000;">
+          <div class="ql-icon">&#9654;</div>
+          <div class="ql-name">@itsRaquelQ</div>
+          <div class="ql-url">YouTube</div>
+        </a>
+        <a href="https://instagram.com/TRGrealestate" target="_blank" class="ql-card" style="border-top-color:#4a90d9;">
+          <div class="ql-icon">&#128247;</div>
+          <div class="ql-name">@TRGrealestate</div>
+          <div class="ql-url">Instagram</div>
+        </a>
+        <a href="https://youtube.com/@EverythingAZLiving" target="_blank" class="ql-card" style="border-top-color:#ff4444;">
+          <div class="ql-icon">&#9654;</div>
+          <div class="ql-name">@EverythingAZLiving</div>
+          <div class="ql-url">YouTube</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main><!-- /main-content -->
+
+<script>
+// ======================================================
+// CONFIG
+// ======================================================
+var DOMAINS=[
+  {key:'pb',    label:'Play Bigger',       color:'#c8f04e'},
+  {key:'trg',   label:'TRG',               color:'#4a90d9'},
+  {key:'ac',    label:'Access Collective',  color:'#9b59b6'},
+  {key:'brand', label:'Brand & Content',   color:'#e06c00'},
+  {key:'ai',    label:'AI & Systems',      color:'#78909c'},
+  {key:'health',label:'Health & Wellness', color:'#e74c3c'},
+  {key:'family',label:'Family',            color:'#e91e8c'},
+  {key:'fin',   label:'Financial',         color:'#00c853'}
+];
+
+var ASSIGNEE_COLORS={Me:'#27ae60',Rebecca:'#4a90d9',Ronna:'#9b59b6',Team:'#f39c12',Maria:'#e06c00',Other:'#555'};
+var CAT_COLORS={Content:'#c8f04e',Podcast:'#4a90d9',Business:'#27ae60',Coaching:'#9b59b6','Real Estate':'#e06c00',Team:'#f39c12',Network:'#e74c3c',General:'#888'};
+
+// ======================================================
+// DEFAULT GOALS DATA
+// ======================================================
+var DEFAULT_GOALS={
+  pb:[
+    {id:'pb0',title:'Generate $75K New Revenue',desc:'',date:'',items:[
+      {text:'CEO Audit calls 5x/week',done:false},{text:'Sell 2 Scottsdale Intensives',done:false},
+      {text:'Enroll Accelerator cohort',done:false},{text:'Grow Vault to 20 members',done:false}]},
+    {id:'pb1',title:'Build Daily Lead Gen Engine',desc:'',date:'',items:[
+      {text:'Post IG content daily',done:false},{text:'Grow email list to 5K',done:false},
+      {text:'Run weekly workshop',done:false},{text:'Activate ManyChat flows',done:false}]},
+    {id:'pb2',title:'Launch Content Machine',desc:'',date:'',items:[
+      {text:'20 IG posts/month',done:false},{text:'Weekly podcast episode',done:false},
+      {text:'YouTube video 2x/month',done:false},{text:'Repurpose all content with AI',done:false}]},
+    {id:'pb3',title:'Build AI Systems for Coaching',desc:'',date:'',items:[
+      {text:'Build 10 AI employees',done:false},{text:'Automate email responses',done:false},
+      {text:'Create AI onboarding flow',done:false},{text:'Build client tracking system',done:false}]}
+  ],
+  trg:[
+    {id:'trg0',title:'Generate $50K GCI',desc:'',date:'',items:[
+      {text:'List 3 properties',done:false},{text:'Close 2 buyer deals',done:false},
+      {text:'Reactivate TRG pipeline',done:false},{text:'Co-list with network agents',done:false}]},
+    {id:'trg1',title:'Build TRG Content Machine',desc:'',date:'',items:[
+      {text:'Post 4x/week on IG',done:false},{text:'Launch YouTube channel',done:false},
+      {text:'Create relocation content series',done:false},{text:'Set up ManyChat keywords',done:false}]},
+    {id:'trg2',title:'Learn & Master Lofty',desc:'',date:'',items:[
+      {text:'Complete Lofty setup',done:false},{text:'Import all leads',done:false},
+      {text:'Set up automation workflows',done:false},{text:'Train on daily use',done:false}]},
+    {id:'trg3',title:'Build AZ Agent Network',desc:'',date:'',items:[
+      {text:'Connect 10 showing agents',done:false},{text:'Set up co-listing agreements',done:false},
+      {text:'Add to REAL Network GHL',done:false},{text:'Monthly agent check-in',done:false}]}
+  ],
+  ac:[
+    {id:'ac0',title:'Enroll 25 Founding Members',desc:'',date:'',items:[
+      {text:'Host May 7 dinner',done:false},{text:'Personal outreach to 50 women',done:false},
+      {text:'Launch Request an Intro page',done:false},{text:'Collect $25K in payments',done:false}]},
+    {id:'ac1',title:'Host Founding Dinner May 7',desc:'',date:'',items:[
+      {text:'Confirm 21 guests',done:false},{text:'Prepare membership pitch',done:false},
+      {text:'Coordinate with Maria',done:false},{text:'Follow up within 48hrs',done:false}]},
+    {id:'ac2',title:'Build AC Brand Presence',desc:'',date:'',items:[
+      {text:'Launch AC Instagram',done:false},{text:'Post 3x/week',done:false},
+      {text:'Create brand content with Maria',done:false},{text:'Grow to 500 followers',done:false}]},
+    {id:'ac3',title:'Create Member Experience',desc:'',date:'',items:[
+      {text:'Set up member platform',done:false},{text:'Monthly virtual gathering',done:false},
+      {text:'Curated introductions',done:false},{text:'Plan retreat for Q3',done:false}]}
+  ],
+  brand:[
+    {id:'brand0',title:'Build @itsraquelq Content Machine',desc:'',date:'',items:[
+      {text:'Record 4 Reels/week',done:false},{text:'Post daily Stories',done:false},
+      {text:'Weekly podcast',done:false},{text:'Batch content monthly',done:false}]},
+    {id:'brand1',title:'Build @TRGrealestate Content Machine',desc:'',date:'',items:[
+      {text:'20 posts/month',done:false},{text:'Relocation video series',done:false},
+      {text:'YouTube launch',done:false},{text:'ManyChat automations live',done:false}]},
+    {id:'brand2',title:'Grow Email List to 5K',desc:'',date:'',items:[
+      {text:'Weekly newsletter',done:false},{text:'3 lead magnets live',done:false},
+      {text:'Comment-to-DM flows',done:false},{text:'Cross-promote on all platforms',done:false}]},
+    {id:'brand3',title:'Blog System + AI Discovery',desc:'',date:'',items:[
+      {text:'Launch blog on raquelq.com',done:false},{text:'4 posts/month',done:false},
+      {text:'Optimize for AI search',done:false},{text:'Get recommended by AI tools',done:false}]}
+  ],
+  ai:[
+    {id:'ai0',title:'Build 10 AI Employees',desc:'',date:'',items:[
+      {text:'Email assistant AI',done:false},{text:'Content repurposing AI',done:false},
+      {text:'Lead routing AI',done:false},{text:'Client follow-up AI',done:false}]},
+    {id:'ai1',title:'Study AI 1 Hour Daily',desc:'',date:'',items:[
+      {text:'Morning AI study block',done:false},{text:'Document what I learn',done:false},
+      {text:'Apply 1 new tool/week',done:false},{text:'Share learnings in content',done:false}]},
+    {id:'ai2',title:'Build ManyChat Automations',desc:'',date:'',items:[
+      {text:'Set up DM keyword flows',done:false},{text:'Create lead magnet delivery',done:false},
+      {text:'Build nurture sequences',done:false},{text:'Connect to GHL',done:false}]},
+    {id:'ai3',title:'Blog + AI Recommended',desc:'',date:'',items:[
+      {text:'Launch AI-optimized blog',done:false},{text:'Submit to AI directories',done:false},
+      {text:'Create AI-readable content',done:false},{text:'Track AI referral traffic',done:false}]}
+  ],
+  health:[
+    {id:'h0',title:'Workout 5x Every Week',desc:'',date:'',items:[
+      {text:'Schedule workouts on calendar',done:false},{text:'Track weekly completion',done:false},
+      {text:'No exceptions policy',done:false},{text:'Share progress publicly',done:false}]},
+    {id:'h1',title:'Hit 120g Protein Daily',desc:'',date:'',items:[
+      {text:'Meal prep Sundays',done:false},{text:'Track in app daily',done:false},
+      {text:'High-protein breakfast daily',done:false},{text:'Post accountability check-ins',done:false}]},
+    {id:'h2',title:'Sleep 7 Hours Every Night',desc:'',date:'',items:[
+      {text:'10pm wind-down routine',done:false},{text:'Phone off at 9:30pm',done:false},
+      {text:'Morning alarm consistency',done:false},{text:'Track weekly average',done:false}]},
+    {id:'h3',title:'Mindset & Recovery',desc:'',date:'',items:[
+      {text:'10min morning meditation',done:false},{text:'Weekly reflection journal',done:false},
+      {text:'Monthly massage/recovery',done:false},{text:'Read 20min daily',done:false}]}
+  ],
+  family:[
+    {id:'fam0',title:'Weekly Date Night with Brad',desc:'',date:'',items:[
+      {text:'Book ahead each Sunday',done:false},{text:'No phones during dinner',done:false},
+      {text:'Try new restaurant monthly',done:false},{text:'Plan quarterly trip',done:false}]},
+    {id:'fam1',title:'Weekly Date Night with Brexton',desc:'',date:'',items:[
+      {text:'His choice of activity',done:false},{text:'One-on-one time weekly',done:false},
+      {text:'Attend all UAA games',done:false},{text:'Monthly adventure',done:false}]},
+    {id:'fam2',title:'Visit Mom 3x Per Month',desc:'',date:'',items:[
+      {text:'Schedule visits in calendar',done:false},{text:'Bring something each time',done:false},
+      {text:'Family dinner once/month',done:false},{text:'Check in daily by text',done:false}]},
+    {id:'fam3',title:'Family Vacation Booked',desc:'',date:'',items:[
+      {text:'Choose destination by May 15',done:false},{text:'Book flights and hotel',done:false},
+      {text:'Block calendar for everyone',done:false},{text:'Plan activities together',done:false}]}
+  ],
+  fin:[
+    {id:'fin0',title:'File 2025 Personal Taxes',desc:'',date:'',items:[
+      {text:'Gather all documents',done:false},{text:'Meet with accountant',done:false},
+      {text:'Submit by deadline',done:false},{text:'Set up 2026 system',done:false}]},
+    {id:'fin1',title:"File Bryce's Taxes",desc:'',date:'',items:[
+      {text:"Collect Bryce's documents",done:false},{text:'Schedule appointment',done:false},
+      {text:'File before deadline',done:false},{text:'Set reminders for next year',done:false}]},
+    {id:'fin2',title:'Build Family Office AI Employees',desc:'',date:'',items:[
+      {text:'Design AI bill tracker',done:false},{text:'Design AI investment monitor',done:false},
+      {text:'Design AI tax prep assistant',done:false},{text:'Deploy all 3 by June 30',done:false}]},
+    {id:'fin3',title:"Set Owner's Pay Across Businesses",desc:'',date:'',items:[
+      {text:'Calculate sustainable salary',done:false},{text:'Set up payroll system',done:false},
+      {text:'Automate transfers',done:false},{text:'Review quarterly',done:false}]}
+  ]
+};
+
+// ======================================================
+// GOALS DATA
+// ======================================================
+function getGoalsData(){
+  var s=localStorage.getItem('goals_data_v2');
+  if(s){try{return JSON.parse(s);}catch(e){}}
+  localStorage.setItem('goals_data_v2',JSON.stringify(DEFAULT_GOALS));
+  return JSON.parse(JSON.stringify(DEFAULT_GOALS));
+}
+function saveGoalsData(d){localStorage.setItem('goals_data_v2',JSON.stringify(d));}
+
+function getDomainPct(key){
+  var d=getGoalsData();var cards=d[key]||[];
+  var total=0,done=0;
+  cards.forEach(function(c){c.items.forEach(function(i){total++;if(i.done)done++;});});
+  return total>0?Math.round(done/total*100):0;
+}
+
+// ======================================================
+// OVERALL PROGRESS
+// ======================================================
+window.updateOverallProgress=function(){
+  var badges=document.getElementById('progress-badges');
+  var bars=document.getElementById('domain-bars');
+  var cf=document.getElementById('circle-fill');
+  var cp=document.getElementById('circle-pct');
+  if(!badges||!bars)return;
+  var bHTML='',dHTML='',sum=0;
+  DOMAINS.forEach(function(d){
+    var p=getDomainPct(d.key);sum+=p;
+    bHTML+='<span class="pct-badge" style="background:'+d.color+'22;color:'+d.color+';">'+d.label+': '+p+'%</span>';
+    dHTML+='<div class="domain-bar-row"><div class="domain-bar-label">'+d.label+'</div><div class="domain-bar-track"><div class="domain-bar-fill" style="width:'+p+'%;background:'+d.color+';"></div></div><div class="domain-bar-pct">'+p+'%</div></div>';
+  });
+  badges.innerHTML=bHTML;bars.innerHTML=dHTML;
+  var avg=Math.round(sum/DOMAINS.length);
+  var circ=238.76,offset=circ-(avg/100)*circ;
+  if(cf)cf.style.strokeDashoffset=offset;
+  if(cp)cp.textContent=avg+'%';
+  // Also update Goals page widget
+  var gb=document.getElementById('goals-progress-badges');
+  var gd=document.getElementById('goals-domain-bars');
+  var gcf=document.getElementById('goals-circle-fill');
+  var gcp=document.getElementById('goals-circle-pct');
+  if(gb)gb.innerHTML=bHTML;
+  if(gd)gd.innerHTML=dHTML;
+  if(gcf)gcf.style.strokeDashoffset=offset;
+  if(gcp)gcp.textContent=avg+'%';
+};
+
+// ======================================================
+// GOALS RENDER
+// ======================================================
+function escH(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function renderGoalItems(dk,ci,items,color){
+  return items.map(function(item,ii){
+    return '<div class="goal-item" data-ii="'+ii+'">'+
+      '<input type="checkbox" '+(item.done?'checked ':'')+'onchange="toggleItem(\''+dk+'\','+ci+','+ii+',this.checked)">'+
+      '<span class="item-text'+(item.done?' done':'')+'" contenteditable="true" onblur="saveItemTxt(\''+dk+'\','+ci+','+ii+',this)" style="outline:none;">'+escH(item.text)+'</span>'+
+      '<button class="item-delete" onclick="delItem(\''+dk+'\','+ci+','+ii+')" title="Delete">&times;</button>'+
+      '</div>';
+  }).join('');
+}
+
+function renderGoalCard(card,domain,ci){
+  var items=card.items||[];
+  var total=items.length,done=items.filter(function(i){return i.done;}).length;
+  var pct=total>0?Math.round(done/total*100):0;
+  return '<div class="goal-card" style="--dc:'+domain.color+';border-top-color:'+domain.color+';" data-ci="'+ci+'">'+
+    '<div class="goal-card-title" contenteditable="true" data-ph="Goal title..." onblur="saveCardTitle(\''+domain.key+'\','+ci+',this)">'+escH(card.title)+'</div>'+
+    '<div class="goal-card-desc" contenteditable="true" data-ph="Add description..." onblur="saveCardDesc(\''+domain.key+'\','+ci+',this)">'+escH(card.desc)+'</div>'+
+    '<input type="date" class="goal-date-input" value="'+escH(card.date||'')+'" onchange="saveCardDate(\''+domain.key+'\','+ci+',this.value)">'+
+    '<div class="goal-items-wrap" id="gitems-'+domain.key+'-'+ci+'">'+renderGoalItems(domain.key,ci,items,domain.color)+'</div>'+
+    '<button class="add-item-btn" onclick="addItem(\''+domain.key+'\','+ci+')">+ Add Item</button>'+
+    '<div class="goal-progress-row">'+
+      '<div class="goal-progress-bar-track"><div class="goal-progress-fill" id="gpf-'+domain.key+'-'+ci+'" style="width:'+pct+'%;"></div></div>'+
+      '<div class="goal-progress-pct" id="gpp-'+domain.key+'-'+ci+'">'+pct+'%</div>'+
+    '</div>'+
+    '</div>';
+}
+
+function renderGoals(){
+  var cont=document.getElementById('goals-container');
+  if(!cont)return;
+  var data=getGoalsData();var html='';
+  DOMAINS.forEach(function(d){
+    var cards=data[d.key]||[];
+    html+='<div class="domain-section"><div class="domain-label-row"><div class="domain-dot" style="background:'+d.color+';"></div><div class="domain-name" style="color:'+d.color+';">'+d.label+'</div></div><div class="goal-cards-row">';
+    cards.forEach(function(c,ci){html+=renderGoalCard(c,d,ci);});
+    html+='</div></div>';
+  });
+  cont.innerHTML=html;
+}
+
+function refreshCardItems(dk,ci){
+  var d=getGoalsData();var c=d[dk][ci];if(!c)return;
+  var dom=DOMAINS.find(function(x){return x.key===dk;});
+  var wrap=document.getElementById('gitems-'+dk+'-'+ci);
+  if(!wrap)return;
+  wrap.innerHTML=renderGoalItems(dk,ci,c.items,dom.color);
+  updateCardPct(dk,ci);
+}
+
+function updateCardPct(dk,ci){
+  var d=getGoalsData();var c=d[dk][ci];if(!c)return;
+  var total=c.items.length,done=c.items.filter(function(i){return i.done;}).length;
+  var pct=total>0?Math.round(done/total*100):0;
+  var f=document.getElementById('gpf-'+dk+'-'+ci);
+  var p=document.getElementById('gpp-'+dk+'-'+ci);
+  if(f)f.style.width=pct+'%';if(p)p.textContent=pct+'%';
+}
+
+// Goal mutations
+window.saveCardTitle=function(dk,ci,el){var d=getGoalsData();d[dk][ci].title=el.innerText.trim();saveGoalsData(d);};
+window.saveCardDesc=function(dk,ci,el){var d=getGoalsData();d[dk][ci].desc=el.innerText.trim();saveGoalsData(d);};
+window.saveCardDate=function(dk,ci,val){var d=getGoalsData();d[dk][ci].date=val;saveGoalsData(d);};
+window.saveItemTxt=function(dk,ci,ii,el){var d=getGoalsData();d[dk][ci].items[ii].text=el.innerText.trim();saveGoalsData(d);};
+
+window.toggleItem=function(dk,ci,ii,checked){
+  var d=getGoalsData();d[dk][ci].items[ii].done=checked;saveGoalsData(d);
+  var wrap=document.getElementById('gitems-'+dk+'-'+ci);
+  if(wrap){var items=wrap.querySelectorAll('.goal-item');var el=items[ii];if(el){var t=el.querySelector('.item-text');if(t)t.classList.toggle('done',checked);}}
+  updateCardPct(dk,ci);window.updateOverallProgress&&window.updateOverallProgress();
+};
+
+window.delItem=function(dk,ci,ii){
+  var d=getGoalsData();d[dk][ci].items.splice(ii,1);saveGoalsData(d);
+  refreshCardItems(dk,ci);window.updateOverallProgress&&window.updateOverallProgress();
+};
+
+window.addItem=function(dk,ci){
+  var d=getGoalsData();d[dk][ci].items.push({text:'New item',done:false});saveGoalsData(d);
+  refreshCardItems(dk,ci);
+};
+
+// ======================================================
+// ACTION / TASKS
+// ======================================================
+function getTasks(){try{return JSON.parse(localStorage.getItem('action_tasks')||'[]');}catch(e){return[];}}
+function saveTasks(t){localStorage.setItem('action_tasks',JSON.stringify(t));}
+
+window.addTask=function(){
+  var txt=document.getElementById('new-task-text');
+  var asg=document.getElementById('new-task-assignee');
+  var dt=document.getElementById('new-task-date');
+  var text=(txt.value||'').trim();if(!text)return;
+  var tasks=getTasks();
+  tasks.push({id:Date.now()+'',text:text,assignee:asg.value,date:dt.value||'',done:false,created:new Date().toISOString()});
+  saveTasks(tasks);txt.value='';dt.value='';
+  renderTasks();updateTaskStats();if(window.refreshDashTasks)window.refreshDashTasks();
+};
+
+window.deleteTask=function(id){saveTasks(getTasks().filter(function(t){return t.id!==id;}));renderTasks();updateTaskStats();};
+
+window.toggleTask=function(id,checked){
+  var tasks=getTasks();var t=tasks.find(function(x){return x.id===id;});
+  if(t){t.done=checked;saveTasks(tasks);}
+  var el=document.querySelector('.task-item[data-id="'+id+'"]');
+  if(el){el.classList.toggle('done-task',checked);var tx=el.querySelector('.task-item-text');if(tx)tx.classList.toggle('strikethrough',checked);}
+  updateTaskStats();
+};
+
+window.updateTaskDate=function(id,val){
+  var tasks=getTasks();var t=tasks.find(function(x){return x.id===id;});
+  if(t){t.date=val;saveTasks(tasks);}updateTaskStats();
+};
+
+function renderTasks(){
+  var list=document.getElementById('task-list');if(!list)return;
+  var tasks=getTasks();
+  if(!tasks.length){list.innerHTML='<div class="empty-state">No tasks yet. Add one above.</div>';return;}
+  list.innerHTML=tasks.map(function(t){
+    var c=ASSIGNEE_COLORS[t.assignee]||'#555';
+    return '<div class="task-item'+(t.done?' done-task':'')+'" data-id="'+t.id+'">'+
+      '<input type="checkbox"'+(t.done?' checked':'')+' onchange="toggleTask(\''+t.id+'\',this.checked)">'+
+      '<span class="task-item-text'+(t.done?' strikethrough':'')+'">'+escH(t.text)+'</span>'+
+      '<span class="assignee-badge" style="background:'+c+';">'+escH(t.assignee)+'</span>'+
+      '<input type="date" class="task-date-inline" value="'+escH(t.date||'')+'" onchange="updateTaskDate(\''+t.id+'\',this.value)">'+
+      '<button class="task-del-btn" onclick="deleteTask(\''+t.id+'\')">&times;</button>'+
+      '</div>';
+  }).join('');
+}
+
+function updateTaskStats(){
+  var tasks=getTasks();
+  var today=new Date().toISOString().split('T')[0];
+  var assigned=tasks.filter(function(t){return!t.done&&t.assignee==='Me';}).length;
+  var overdue=tasks.filter(function(t){return!t.done&&t.date&&t.date<today;}).length;
+  var todayCnt=tasks.filter(function(t){return!t.done&&t.date===today;}).length;
+  var a=document.getElementById('stat-assigned'),o=document.getElementById('stat-overdue'),td=document.getElementById('stat-today');
+  if(a)a.textContent=assigned;if(o)o.textContent=overdue;if(td)td.textContent=todayCnt;
+}
+
+// ======================================================
+// IDEAS VAULT
+// ======================================================
+var currentCat='All';
+function getIdeas(){try{return JSON.parse(localStorage.getItem('ideas_vault')||'[]');}catch(e){return[];}}
+function saveIdeas(i){localStorage.setItem('ideas_vault',JSON.stringify(i));}
+
+window.saveIdea=function(){
+  var txt=document.getElementById('idea-text');
+  var cat=document.getElementById('idea-cat');
+  var text=(txt.value||'').trim();if(!text)return;
+  var ideas=getIdeas();
+  var now=new Date();
+  var dateStr=now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  ideas.unshift({id:Date.now()+'',text:text,cat:cat.value,date:dateStr});
+  saveIdeas(ideas);txt.value='';renderIdeas();
+};
+
+window.deleteIdea=function(id){saveIdeas(getIdeas().filter(function(i){return i.id!==id;}));renderIdeas();};
+
+function renderIdeas(){
+  var list=document.getElementById('ideas-list');if(!list)return;
+  var searchEl=document.getElementById('ideas-search');
+  var q=(searchEl?searchEl.value:'').toLowerCase();
+  var ideas=getIdeas();
+  if(currentCat!=='All')ideas=ideas.filter(function(i){return i.cat===currentCat;});
+  if(q)ideas=ideas.filter(function(i){return i.text.toLowerCase().indexOf(q)>-1;});
+  if(!ideas.length){list.innerHTML='<div class="empty-state">No ideas yet.</div>';return;}
+  list.innerHTML=ideas.map(function(idea){
+    var c=CAT_COLORS[idea.cat]||'#888';
+    return '<div class="idea-item">'+
+      '<span class="idea-badge" style="background:'+c+';">'+escH(idea.cat)+'</span>'+
+      '<span class="idea-text">'+escH(idea.text)+'</span>'+
+      '<span class="idea-date">'+escH(idea.date)+'</span>'+
+      '<button class="idea-del" onclick="deleteIdea(\''+idea.id+'\')">&times;</button>'+
+      '</div>';
+  }).join('');
+}
+
+// ======================================================
+// NAVIGATION
+// ======================================================
+window.showPage=function showPage(page){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  var target=document.getElementById('page-'+page);
+  if(target)target.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(function(item){item.classList.toggle('active',item.dataset.page===page);});
+  if(page==='dashboard'){window._updateAllRevCards&&window._updateAllRevCards();window.updateOverallProgress&&window.updateOverallProgress();}
+  else if(page==='goals'){renderGoals();if(window.updateOverallProgress)window.updateOverallProgress();}
+  else if(page==='action'){renderTasks();updateTaskStats();}
+  else if(page==='ideas'){renderIdeas();}
+};
+// alias for backwards compat
+var navigate=window.showPage;
+
+// ======================================================
+// LIVE CLOCK
+// ======================================================
+function updateClock(){
+  var el=document.getElementById('live-clock');if(!el)return;
+  var n=new Date();
+  el.textContent=[n.getHours(),n.getMinutes(),n.getSeconds()].map(function(x){return x.toString().padStart(2,'0');}).join(':');
+}
+setInterval(updateClock,1000);updateClock();
+
+// ======================================================
+// DOM READY INIT
+// ======================================================
+document.addEventListener('DOMContentLoaded',function(){
+  // Nav clicks
+  document.querySelectorAll('.nav-item').forEach(function(item){
+    item.addEventListener('click',function(){showPage(this.dataset.page);});
+  });
+
+  // Global data-goto delegated handler
+  document.body.addEventListener('click',function(e){
+    var el=e.target.closest('[data-goto]');
+    if(el){e.preventDefault();showPage(el.dataset.goto);}
+  });
+
+  // Hamburger
+  var hbg=document.getElementById('hamburger');
+  var sb=document.getElementById('sidebar');
+  if(hbg&&sb){
+    hbg.addEventListener('click',function(){
+      var open=sb.style.transform==='translateX(0px)'||sb.style.transform==='';
+      sb.style.transform=open?'translateX(-'+getComputedStyle(document.documentElement).getPropertyValue('--sw')+')':'translateX(0)';
+    });
+  }
+
+  // Task input enter
+  var ti=document.getElementById('new-task-text');
+  if(ti)ti.addEventListener('keypress',function(e){if(e.key==='Enter')addTask();});
+
+  // Ideas textarea ctrl+enter
+  var ia=document.getElementById('idea-text');
+  if(ia)ia.addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();saveIdea();}});
+
+  // Ideas search
+  var is=document.getElementById('ideas-search');
+  if(is)is.addEventListener('input',renderIdeas);
+
+  // Ideas tabs
+  var tabs=document.getElementById('ideas-tabs');
+  if(tabs){tabs.addEventListener('click',function(e){
+    var t=e.target.closest('.ideas-tab');if(!t)return;
+    tabs.querySelectorAll('.ideas-tab').forEach(function(x){x.classList.remove('active');});
+    t.classList.add('active');currentCat=t.dataset.cat;renderIdeas();
+  });}
+
+  // Initial dashboard state
+  window._updateAllRevCards&&window._updateAllRevCards();
+  window.updateOverallProgress&&window.updateOverallProgress();
+});
+</script>
+</body>
+</html>
